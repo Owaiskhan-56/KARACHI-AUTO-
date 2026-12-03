@@ -8,10 +8,10 @@ import "./index.css";
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!PUBLISHABLE_KEY) {
-  throw new Error("Add VITE_CLERK_PUBLISHABLE_KEY to client/.env");
+  throw new Error("VITE_CLERK_PUBLISHABLE_KEY = pk_test_d2FudGVkLWlndWFuYS0yNjIuY2xlcmsuYWNjb3VudHMuZGV2JA");
 }
 
-// Clerk uses React Router for its page changes (no full page reload)
+// Lets Clerk navigate with React Router (no full page reload)
 const ClerkWithRouter = () => {
   const navigate = useNavigate();
 
