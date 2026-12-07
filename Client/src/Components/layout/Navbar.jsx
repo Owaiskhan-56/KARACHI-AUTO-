@@ -43,7 +43,6 @@ const CARS = {
 const PLAIN = [
   { name: "Products", path: "/products" },
   { name: "About", path: "/about" },
-  { name: "Contact", path: "/contact" },
 ];
 
 /* shared classes */

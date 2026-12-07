@@ -1,330 +1,259 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  FaArrowRight, FaShieldAlt, FaCheckCircle, FaExchangeAlt, FaHeadset,
-  FaHeart, FaRegHeart, FaCarSide, FaWhatsapp,
-} from "react-icons/fa";
 
-/* ---------- Edit these ---------- */
-const HERO_IMG = "https://PASTE-YOUR-CAR-IMAGE-LINK-HERE.jpg";
-const PHONE = "+92 300 0000000";
-const WHATSAPP = "923000000000"; // country code + number, no + or spaces
-const FINANCE_RATE = 18; // yearly markup % used by the installment estimate (change to your bank's rate)
+import React from "react";
 
-// Stretches a section edge to edge. The wrapper in <Home> clips the sideways scroll that w-screen can cause.
-const BLEED = "relative left-1/2 -ml-[50vw] w-screen";
-const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
-
-// Sample data: price is in lakh (number). Replace with your real cars.
-const FEATURED = [
-  { id: 1, name: "Toyota Corolla Altis", year: 2022, km: "18,000 km", lakh: 62, image: "" },
-  { id: 2, name: "Honda Civic Oriel", year: 2021, km: "27,500 km", lakh: 58, image: "" },
-  { id: 3, name: "KIA Sportage Alpha", year: 2023, km: "9,200 km", lakh: 74, image: "" },
-  { id: 4, name: "Suzuki Swift DLX", year: 2022, km: "21,000 km", lakh: 33, image: "" },
+const cars = [
+  {
+    name: "Toyota Corolla Grande",
+    year: 2022,
+    price: "PKR 7,850,000",
+    location: "Karachi",
+    image:
+      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=900",
+    km: "25,000 KM",
+    transmission: "Automatic",
+  },
+  {
+    name: "Honda Civic RS",
+    year: 2023,
+    price: "PKR 9,200,000",
+    location: "Lahore",
+    image:
+      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900",
+    km: "12,000 KM",
+    transmission: "Automatic",
+  },
+  {
+    name: "Suzuki Alto VXR",
+    year: 2022,
+    price: "PKR 2,450,000",
+    location: "Karachi",
+    image:
+      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=900",
+    km: "30,000 KM",
+    transmission: "Manual",
+  },
 ];
 
-const BRANDS = ["Toyota", "Suzuki", "Honda", "Hyundai", "KIA", "MG", "Changan"];
-const TYPES = ["Sedan", "Hatchback", "SUV", "Crossover", "Pickup"];
-const BUDGETS = [30, 50, 70, 100]; // lakh
+const brands = ["Toyota", "Honda", "Suzuki", "Kia", "Hyundai", "BMW"];
 
-const STATS = [
-  { value: "150", label: "point inspection on every car" },
-  { value: "100%", label: "papers verified before listing" },
-  { value: "7 days", label: "to return if the report was wrong" },
-];
-
-const WHY = [
-  { icon: FaCheckCircle, title: "Inspected before listing", text: "Every car gets a full check, and you can see the report." },
-  { icon: FaShieldAlt, title: "Clean papers", text: "We verify the registration and ownership documents for you." },
-  { icon: FaExchangeAlt, title: "Easy trade-in", text: "Bring your old car and we will value it on the spot." },
-  { icon: FaHeadset, title: "Help after you buy", text: "Transfer, insurance and service questions answered by our team." },
-];
-
-const pkr = (n) => "PKR " + Math.round(n).toLocaleString("en-PK");
-
-/* ---------- Sections ---------- */
-function Finder() {
-  const navigate = useNavigate();
-  const [f, setF] = useState({ brand: "", type: "", budget: "" });
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-
-  const submit = (e) => {
-    e.preventDefault();
-    const q = new URLSearchParams({ category: "cars" });
-    if (f.brand) q.set("brand", f.brand);
-    if (f.type) q.set("type", f.type);
-    if (f.budget) q.set("maxPrice", f.budget); // in lakh
-    navigate(`/products?${q}`);
-  };
-
-  const field = `w-full border border-white/20 bg-black/60 px-3 py-3 text-sm text-white ${FOCUS}`;
+export default function Home() {
   return (
-    <form onSubmit={submit} className="mt-12 grid max-w-3xl gap-3 border border-white/15 bg-black/50 p-4 backdrop-blur sm:grid-cols-4">
-      <label className="text-xs text-white/60">Brand
-        <select value={f.brand} onChange={set("brand")} className={`${field} mt-1`}>
-          <option value="">Any brand</option>
-          {BRANDS.map((b) => <option key={b}>{b}</option>)}
-        </select>
-      </label>
-      <label className="text-xs text-white/60">Body type
-        <select value={f.type} onChange={set("type")} className={`${field} mt-1`}>
-          <option value="">Any type</option>
-          {TYPES.map((t) => <option key={t}>{t}</option>)}
-        </select>
-      </label>
-      <label className="text-xs text-white/60">Budget
-        <select value={f.budget} onChange={set("budget")} className={`${field} mt-1`}>
-          <option value="">Any budget</option>
-          {BUDGETS.map((b) => <option key={b} value={b}>Up to {b} lakh</option>)}
-        </select>
-      </label>
-      <button type="submit" className={`self-end bg-gold px-4 py-3 text-sm font-bold uppercase tracking-wide text-black hover:brightness-110 ${FOCUS}`}>
-        Search cars
-      </button>
-    </form>
-  );
-}
+    <div className="min-h-screen bg-[#f7f8fa] text-gray-900">
 
-function Hero() {
-  const [imgOk, setImgOk] = useState(true);
-  return (
-    <section className={`${BLEED} isolate overflow-hidden bg-black`}>
-      {HERO_IMG && imgOk && (
-        <>
-          <img
-            src={HERO_IMG}
-            alt="Car at the Karachi Auto showroom"
-            referrerPolicy="no-referrer"
-            onError={() => setImgOk(false)}
-            className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-40 lg:w-[62%] lg:opacity-100"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black via-black/70 to-transparent lg:via-black/40" />
-          <div className="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-black to-transparent" />
-        </>
-      )}
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:py-28 lg:min-h-[600px]">
-        <p className="text-sm font-medium tracking-wide text-gold">Karachi’s car showroom</p>
-        <h1 className="mt-4 text-5xl font-black leading-[1.05] text-white sm:text-7xl">
-          DRIVE YOUR
-          <span className="block text-gold">DREAM.</span>
-        </h1>
-        <p className="mt-6 max-w-xl text-lg text-white/80">
-          Hand-picked, inspected cars with clean papers. Find yours, book a test drive, and drive home.
-        </p>
-        <Finder />
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Link to="/products?category=cars" className={`inline-flex items-center gap-3 bg-gold px-7 py-4 text-sm font-bold uppercase tracking-wide text-black transition hover:brightness-110 ${FOCUS}`}>
-            Explore all cars <FaArrowRight className="text-xs" aria-hidden="true" />
-          </Link>
-          <Link to="/sell" className={`inline-flex items-center gap-3 border border-white/70 px-7 py-4 text-sm font-bold uppercase tracking-wide text-white transition hover:bg-white hover:text-black ${FOCUS}`}>
-            Sell your car
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+      {/* NAVBAR */}
+      <nav className="bg-white border-b sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+          <h1 className="text-3xl font-black tracking-tight">
+            AUTO<span className="text-red-600">HUB.</span>
+          </h1>
 
-function Stats() {
-  return (
-    <section className={`${BLEED} bg-neutral-950`}>
-      <dl className="mx-auto grid max-w-6xl gap-px px-4 sm:grid-cols-3">
-        {STATS.map((s) => (
-          <div key={s.label} className="flex items-baseline gap-3 py-6">
-            <dt className="text-3xl font-black text-gold">{s.value}</dt>
-            <dd className="text-sm text-white/70">{s.label}</dd>
+          <div className="hidden md:flex gap-9 font-semibold text-gray-600">
+            <a href="/" className="text-red-600">Home</a>
+            <a href="#cars" className="hover:text-red-600">Buy Cars</a>
+            <a href="#brands" className="hover:text-red-600">Brands</a>
+            <a href="#about" className="hover:text-red-600">About</a>
           </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
 
-function Brands() {
-  return (
-    <section className={`${BLEED} border-b border-black/10 bg-white`}>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-4 py-5">
-        <span className="text-sm font-semibold text-black">Shop by brand</span>
-        {BRANDS.map((b) => (
-          <Link key={b} to={`/products?category=cars&brand=${encodeURIComponent(b)}`} className={`text-[15px] text-black/60 transition-colors hover:text-black ${FOCUS}`}>
-            {b}
-          </Link>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CarCard({ car, saved, onSave }) {
-  const [imgOk, setImgOk] = useState(true);
-  return (
-    <article className="group overflow-hidden bg-white shadow-sm ring-1 ring-black/10 transition hover:shadow-xl">
-      <div className="relative grid aspect-[4/3] place-items-center bg-gradient-to-br from-neutral-800 to-black">
-        {car.image && imgOk ? (
-          <img src={car.image} alt={car.name} onError={() => setImgOk(false)} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <FaCarSide className="text-6xl text-white/20" aria-hidden="true" />
-        )}
-        <button
-          type="button"
-          onClick={() => onSave(car.id)}
-          aria-pressed={saved}
-          aria-label={`${saved ? "Remove" : "Save"} ${car.name}`}
-          className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full transition ${saved ? "bg-gold text-black" : "bg-black/60 text-white hover:bg-gold hover:text-black"} ${FOCUS}`}
-        >
-          {saved ? <FaHeart /> : <FaRegHeart />}
-        </button>
-      </div>
-      <div className="p-5">
-        <h3 className="text-lg font-bold text-black">{car.name}</h3>
-        <p className="mt-1 text-sm text-black/60">{car.year} · {car.km}</p>
-        <div className="mt-4 flex items-center justify-between">
-          <p className="text-lg font-extrabold text-black">PKR {car.lakh} lac</p>
-          <Link to={`/products/${car.id}`} className={`text-sm font-semibold text-black underline decoration-gold decoration-2 underline-offset-4 ${FOCUS}`}>
-            View details
-          </Link>
+          <button className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-bold">
+            + Sell Your Car
+          </button>
         </div>
-      </div>
-    </article>
-  );
-}
+      </nav>
 
-function Featured() {
-  const [saved, setSaved] = useState([]);
-  const toggle = (id) => setSaved((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  return (
-    <section className="mx-auto max-w-6xl px-4 py-20">
-      <div className="mb-10 flex items-end justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-black text-black sm:text-4xl">Just arrived</h2>
-          <p className="mt-2 text-black/60">Fresh in the showroom this week.{saved.length > 0 && ` You saved ${saved.length}.`}</p>
+      {/* HERO */}
+      <section className="relative min-h-[580px] flex items-center">
+        <img
+          src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1800"
+          alt="Luxury car"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+
+        <div className="absolute inset-0 bg-black/65" />
+
+        <div className="relative max-w-7xl mx-auto w-full px-6 py-24 text-white">
+          <p className="text-red-400 font-bold tracking-[5px] mb-5">
+            PAKISTAN'S AUTO MARKETPLACE
+          </p>
+
+          <h2 className="text-5xl md:text-7xl font-black max-w-3xl leading-tight">
+            FIND YOUR
+            <span className="text-red-500"> DREAM CAR.</span>
+          </h2>
+
+          <p className="text-gray-300 mt-6 text-lg max-w-xl">
+            Discover premium cars, compare prices and find your
+            perfect ride from thousands of listings.
+          </p>
+
+          <div className="mt-10 flex flex-wrap gap-4">
+            <a
+              href="#cars"
+              className="bg-red-600 hover:bg-red-700 px-9 py-4 rounded-lg font-bold"
+            >
+              Explore Cars →
+            </a>
+
+            <a
+              href="#brands"
+              className="border border-white px-9 py-4 rounded-lg font-bold hover:bg-white hover:text-black"
+            >
+              Browse Brands
+            </a>
+          </div>
         </div>
-        <Link to="/products?category=cars" className={`hidden items-center gap-2 text-sm font-semibold text-black sm:inline-flex ${FOCUS}`}>
-          See all cars <FaArrowRight className="text-xs" aria-hidden="true" />
-        </Link>
-      </div>
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {FEATURED.map((car) => <CarCard key={car.id} car={car} saved={saved.includes(car.id)} onSave={toggle} />)}
-      </div>
-    </section>
-  );
-}
+      </section>
 
-function BodyTypes() {
-  return (
-    <section className={`${BLEED} bg-black py-20`}>
-      <div className="mx-auto max-w-6xl px-4">
-        <h2 className="text-3xl font-black text-white sm:text-4xl">Pick your type</h2>
-        <p className="mt-2 text-white/60">Start with the shape that fits your life.</p>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {TYPES.map((t) => (
-            <Link key={t} to={`/products?category=cars&type=${t}`} className={`group flex h-32 items-end justify-between border border-white/15 p-4 text-white transition hover:border-gold hover:bg-white/5 ${FOCUS}`}>
-              <span className="text-lg font-bold">{t}</span>
-              <FaArrowRight className="text-sm text-gold transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </Link>
+      {/* SEARCH */}
+      <section className="max-w-6xl mx-auto px-6 -mt-10 relative z-10">
+        <div className="bg-white shadow-xl rounded-2xl p-6 grid md:grid-cols-4 gap-4">
+          <select className="border p-4 rounded-lg outline-none">
+            <option>All Brands</option>
+            {brands.map((brand) => (
+              <option key={brand}>{brand}</option>
+            ))}
+          </select>
+
+          <select className="border p-4 rounded-lg outline-none">
+            <option>All Cities</option>
+            <option>Karachi</option>
+            <option>Lahore</option>
+            <option>Islamabad</option>
+          </select>
+
+          <select className="border p-4 rounded-lg outline-none">
+            <option>Price Range</option>
+            <option>Under 30 Lacs</option>
+            <option>30 - 60 Lacs</option>
+            <option>60 Lacs - 1 Crore</option>
+          </select>
+
+          <button className="bg-red-600 text-white rounded-lg font-bold hover:bg-red-700">
+            Search Cars
+          </button>
+        </div>
+      </section>
+
+      {/* BRANDS */}
+      <section id="brands" className="max-w-7xl mx-auto px-6 py-20">
+        <div className="text-center mb-12">
+          <p className="text-red-600 font-bold tracking-widest">TOP BRANDS</p>
+          <h2 className="text-4xl font-black mt-3">Explore By Brand</h2>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+          {brands.map((brand) => (
+            <div
+              key={brand}
+              className="bg-white rounded-xl p-8 text-center shadow-sm hover:shadow-xl hover:-translate-y-1 transition"
+            >
+              <h3 className="text-xl font-black">{brand}</h3>
+              <p className="text-gray-400 text-sm mt-2">Explore Cars →</p>
+            </div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
+      </section>
 
-function Installments() {
-  const [price, setPrice] = useState(60); // lakh
-  const [down, setDown] = useState(30); // %
-  const [years, setYears] = useState(3);
+      {/* FEATURED CARS */}
+      <section id="cars" className="bg-white py-20">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex justify-between items-end mb-12">
+            <div>
+              <p className="text-red-600 font-bold tracking-widest">
+                HANDPICKED VEHICLES
+              </p>
+              <h2 className="text-4xl font-black mt-3">Featured Cars</h2>
+            </div>
 
-  const loan = price * 100000 * (1 - down / 100);
-  const r = FINANCE_RATE / 100 / 12;
-  const n = years * 12;
-  const monthly = loan > 0 ? (loan * r) / (1 - Math.pow(1 + r, -n)) : 0;
+            <a href="#cars" className="hidden md:block text-red-600 font-bold">
+              View All Cars →
+            </a>
+          </div>
 
-  const input = `mt-1 w-full border border-black/20 bg-white px-3 py-3 text-black ${FOCUS}`;
-  return (
-    <section className="mx-auto max-w-6xl px-4 py-20">
-      <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-        <div>
-          <h2 className="text-3xl font-black text-black sm:text-4xl">Check your monthly installment</h2>
-          <p className="mt-2 max-w-md text-black/60">A quick estimate before you visit. The final amount depends on the bank.</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <label className="text-sm font-semibold text-black">Car price (lakh)
-              <input type="number" min="5" max="500" value={price} onChange={(e) => setPrice(Math.max(0, +e.target.value))} className={input} />
-            </label>
-            <label className="text-sm font-semibold text-black">Down payment: {down}%
-              <input type="range" min="10" max="70" step="5" value={down} onChange={(e) => setDown(+e.target.value)} className="mt-4 w-full accent-black" />
-            </label>
-            <label className="text-sm font-semibold text-black">Years
-              <select value={years} onChange={(e) => setYears(+e.target.value)} className={input}>
-                {[1, 2, 3, 4, 5, 7].map((y) => <option key={y} value={y}>{y}</option>)}
-              </select>
-            </label>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {cars.map((car) => (
+              <div
+                key={car.name}
+                className="rounded-2xl overflow-hidden border border-gray-100 hover:shadow-2xl transition"
+              >
+                <div className="h-60 overflow-hidden">
+                  <img
+                    src={car.image}
+                    alt={car.name}
+                    className="w-full h-full object-cover hover:scale-110 transition duration-500"
+                  />
+                </div>
+
+                <div className="p-6">
+                  <p className="text-red-600 font-bold text-sm">
+                    {car.year} MODEL
+                  </p>
+
+                  <h3 className="text-xl font-black mt-2">{car.name}</h3>
+
+                  <p className="text-2xl font-black mt-4">{car.price}</p>
+
+                  <div className="flex justify-between text-sm text-gray-500 mt-5 border-t pt-4">
+                    <span>{car.km}</span>
+                    <span>{car.transmission}</span>
+                  </div>
+
+                  <p className="text-gray-500 text-sm mt-4">
+                    📍 {car.location}, Pakistan
+                  </p>
+
+                  <button className="w-full bg-gray-900 text-white py-3 rounded-lg mt-5 font-bold hover:bg-red-600 transition">
+                    View Details →
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-        <div className="bg-black p-8 text-white" aria-live="polite">
-          <p className="text-sm text-white/60">Estimated monthly payment</p>
-          <p className="mt-2 text-4xl font-black text-gold sm:text-5xl">{pkr(monthly)}</p>
-          <p className="mt-4 text-sm text-white/70">
-            Down payment {pkr(price * 100000 * (down / 100))}. Loan {pkr(loan)} over {years} {years === 1 ? "year" : "years"} at {FINANCE_RATE}% a year.
-          </p>
-        </div>
-      </div>
-    </section>
-  );
-}
+      </section>
 
-function Why() {
-  return (
-    <section className="mx-auto max-w-6xl px-4 pb-20">
-      <h2 className="text-3xl font-black text-black sm:text-4xl">Why buy from Karachi Auto</h2>
-      <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        {WHY.map(({ icon: Icon, title, text }) => (
-          <div key={title}>
-            <span className="grid h-11 w-11 place-items-center bg-black text-gold"><Icon aria-hidden="true" /></span>
-            <h3 className="mt-4 text-lg font-bold text-black">{title}</h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-black/65">{text}</p>
+      {/* SELL BANNER */}
+      <section id="about" className="bg-[#151515] py-20 text-white">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+          <div>
+            <p className="text-red-500 font-bold tracking-widest">
+              SELL YOUR VEHICLE
+            </p>
+            <h2 className="text-4xl md:text-5xl font-black mt-4">
+              READY TO SELL YOUR CAR?
+            </h2>
+            <p className="text-gray-400 mt-4">
+              List your car and connect with potential buyers across Pakistan.
+            </p>
           </div>
-        ))}
-      </div>
-    </section>
+
+          <button className="bg-red-600 px-10 py-4 rounded-lg font-bold hover:bg-red-700">
+            Post Your Ad →
+          </button>
+        </div>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="bg-black text-gray-400 py-10">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between gap-6">
+          <div>
+            <h2 className="text-3xl font-black text-white">
+              AUTO<span className="text-red-600">HUB.</span>
+            </h2>
+            <p className="mt-3">Pakistan's trusted car marketplace.</p>
+          </div>
+
+          <div className="flex gap-6 flex-wrap">
+            <a href="/" className="hover:text-white">Home</a>
+            <a href="#cars" className="hover:text-white">Buy Cars</a>
+            <a href="#brands" className="hover:text-white">Brands</a>
+            <a href="#about" className="hover:text-white">Contact</a>
+          </div>
+        </div>
+
+        <div className="text-center border-t border-gray-800 mt-8 pt-6 text-sm">
+          © 2026 AUTOHUB. All Rights Reserved.
+        </div>
+      </footer>
+    </div>
   );
 }
-
-function Visit() {
-  return (
-    <section className={`${BLEED} bg-gold`}>
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center">
-        <div>
-          <h2 className="text-3xl font-black text-black">Want to see a car in person?</h2>
-          <p className="mt-2 text-black/75">Open Mon – Sat, 10am – 8pm. Call ahead and we will have it ready.</p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <a href={`tel:${PHONE.replace(/\s/g, "")}`} className={`bg-black px-6 py-3 text-sm font-bold text-white transition hover:bg-neutral-800 ${FOCUS}`}>
-            Call {PHONE}
-          </a>
-          <a href={`https://wa.me/${WHATSAPP}`} className={`inline-flex items-center gap-2 border border-black px-6 py-3 text-sm font-bold text-black transition hover:bg-black hover:text-white ${FOCUS}`}>
-            <FaWhatsapp aria-hidden="true" /> WhatsApp
-          </a>
-          <Link to="/contact" className={`border border-black px-6 py-3 text-sm font-bold text-black transition hover:bg-black hover:text-white ${FOCUS}`}>
-            Get directions
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ---------- Page ---------- */
-const Home = () => (
-  <div className="overflow-x-clip">
-    <Hero />
-    <Stats />
-    <Brands />
-    <Featured />
-    <BodyTypes />
-    <Installments />
-    <Why />
-    <Visit />
-  </div>
-);
-
-export default Home;
