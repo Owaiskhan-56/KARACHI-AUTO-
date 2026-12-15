@@ -1,406 +1,543 @@
+
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Show, UserButton } from "@clerk/react";
 import {
-  FaShoppingCart,
-  FaHeart,
   FaSearch,
   FaChevronDown,
+  FaArrowRight,
+  FaHeart,
+  FaShoppingCart,
+  FaUserCircle,
   FaBars,
   FaTimes,
-  FaMapMarkerAlt,
   FaPhoneAlt,
-  FaArrowRight,
+  FaMapMarkerAlt,
+  FaShoppingBag,
 } from "react-icons/fa";
-import { Show, UserButton } from "@clerk/react";
 
-/* ---------- Edit these ---------- */
-const PHONE = "+92 300 0000000";
-
-const brandItems = (brands) =>
-  brands.map((b) => [b, `/products?category=cars&brand=${encodeURIComponent(b)}`]);
-
-const CARS = {
-  label: "Cars",
-  to: "/products?category=cars",
-  columns: [
-    { title: "Brand", items: brandItems(["Toyota", "Suzuki", "Honda", "Hyundai", "KIA", "MG", "Changan"]) },
-    {
-      title: "Body type",
-      items: ["Sedan", "Hatchback", "SUV", "Crossover", "Pickup"].map((t) => [t, `/products?category=cars&type=${t}`]),
-    },
-    {
-      title: "Budget",
-      items: [
-        ["Under 20 lac", "/products?category=cars&max=2000000"],
-        ["20 – 40 lac", "/products?category=cars&min=2000000&max=4000000"],
-        ["40 – 80 lac", "/products?category=cars&min=4000000&max=8000000"],
-        ["Above 80 lac", "/products?category=cars&min=8000000"],
-      ],
-    },
-  ],
-};
-
-const PLAIN = [
-  { name: "Products", path: "/products" },
-  { name: "About", path: "/about" },
+const links = [
+  { to: "/", label: "Home", end: true },
+  { to: "/products", label: "Shop", menu: true },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
 ];
 
-/* shared classes */
-const pill = "rounded-full px-3.5 py-1.5 text-[15px] font-medium transition-colors";
-const pillIdle = "text-white/85 hover:bg-white/10 hover:text-white";
-const pillActive = "bg-white/10 text-gold";
+const desktopLink = ({ isActive }) =>
+  `rounded-full px-4 py-2 text-sm font-semibold transition-all ${
+    isActive
+      ? "bg-yellow-400 text-black"
+      : "text-yellow-400 hover:bg-yellow-400/10 hover:text-white"
+  }`;
 
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [scrolled, setScrolled] = useState(false);
-  const [mega, setMega] = useState(false);
-  const [drawer, setDrawer] = useState(false);
-  const [accordion, setAccordion] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [q, setQ] = useState("");
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [query, setQuery] = useState("");
 
-  const headerRef = useRef(null);
+  const shopRef = useRef(null);
   const searchRef = useRef(null);
-  const closeTimer = useRef(null);
 
+  // Scroll shadow
   useEffect(() => {
-    const on = () => setScrolled(window.scrollY > 24);
-    on();
-    window.addEventListener("scroll", on, { passive: true });
-    return () => window.removeEventListener("scroll", on);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+
+    onScroll();
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Close menus on route change
   useEffect(() => {
-    setMega(false);
-    setDrawer(false);
+    setShopOpen(false);
     setSearchOpen(false);
+    setMobileOpen(false);
   }, [location.pathname, location.search]);
 
+  // Outside click and Escape
   useEffect(() => {
-    const down = (e) => {
-      if (headerRef.current && !headerRef.current.contains(e.target)) setMega(false);
+    const onClick = (e) => {
+      if (shopRef.current && !shopRef.current.contains(e.target)) {
+        setShopOpen(false);
+      }
     };
-    const key = (e) => {
+
+    const onKey = (e) => {
       if (e.key === "Escape") {
-        setMega(false);
-        setDrawer(false);
+        setShopOpen(false);
         setSearchOpen(false);
-      }
-      const tag = document.activeElement?.tagName;
-      if (e.key === "/" && tag !== "INPUT" && tag !== "TEXTAREA") {
-        e.preventDefault();
-        setSearchOpen(true);
+        setMobileOpen(false);
       }
     };
-    document.addEventListener("mousedown", down);
-    document.addEventListener("keydown", key);
+
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+
     return () => {
-      document.removeEventListener("mousedown", down);
-      document.removeEventListener("keydown", key);
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
     };
   }, []);
 
+  // Mobile scroll lock
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  // Search focus
   useEffect(() => {
     if (searchOpen) searchRef.current?.focus();
   }, [searchOpen]);
 
-  useEffect(() => {
-    document.body.style.overflow = drawer ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [drawer]);
-
-  const openMega = () => {
-    clearTimeout(closeTimer.current);
-    setMega(true);
-  };
-  // small delay so the pointer can travel from the button to the panel
-  const closeMega = () => {
-    clearTimeout(closeTimer.current);
-    closeTimer.current = setTimeout(() => setMega(false), 120);
-  };
-
+  // Product search
   const submitSearch = (e) => {
     e.preventDefault();
-    const term = q.trim();
-    if (!term) return;
-    navigate(`/products?search=${encodeURIComponent(term)}`);
-    setQ("");
+
+    const q = query.trim();
+
+    if (!q) return;
+
+    navigate(`/products?search=${encodeURIComponent(q)}`);
+
+    setQuery("");
   };
 
-  const carsActive = mega || new URLSearchParams(location.search).get("category") === "cars";
+  /* ---------- WISHLIST, CART AND PROFILE: UNCHANGED ---------- */
+
+  const lastThree = (
+    <div className="flex items-center gap-4 text-yellow-400">
+
+      <Link
+        to="/wishlist"
+        aria-label="Wishlist"
+        className="text-lg transition hover:text-white"
+      >
+        <FaHeart />
+      </Link>
+
+      <Link
+        to="/cart"
+        aria-label="Cart"
+        className="text-lg transition hover:text-white"
+      >
+        <FaShoppingCart />
+      </Link>
+
+      <Show when="signed-in">
+        <UserButton />
+      </Show>
+
+      <Show when="signed-out">
+        <Link
+          to="/sign-in"
+          aria-label="Sign in"
+          className="text-2xl transition hover:text-white"
+        >
+          <FaUserCircle />
+        </Link>
+      </Show>
+
+    </div>
+  );
+
+  /* --------------------------------------------------------- */
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 text-white">
-      <style>{`
-        @keyframes ka-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
-        .ka-drop { animation: ka-drop .18s ease-out; }
-        @media (prefers-reduced-motion: reduce) { .ka-drop { animation: none; } }
-      `}</style>
+    <header className="sticky top-0 z-50">
 
-      {/* Utility strip */}
-      <div
-        className={`hidden overflow-hidden bg-neutral-900 text-xs text-white/75 transition-[max-height] duration-300 md:block ${
-          scrolled ? "max-h-0" : "max-h-9"
-        }`}
-      >
-        <div className="mx-auto flex h-9 max-w-6xl items-center justify-between px-4">
+      {/* TOP INFORMATION BAR */}
+
+      <div className="hidden border-b border-white/5 bg-[#08090b] text-xs text-gray-400 md:block">
+
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-2">
+
           <span className="flex items-center gap-2">
-            <FaMapMarkerAlt className="text-gold" aria-hidden="true" />
-            Showroom open Mon – Sat, 10am – 8pm · Karachi, Sindh
+            <FaMapMarkerAlt className="text-yellow-400" />
+            Your Shopping Destination · Karachi, Pakistan
           </span>
-          <a
-            href={`tel:${PHONE.replace(/\s/g, "")}`}
-            className="flex items-center gap-2 font-medium text-gold hover:underline"
-          >
-            <FaPhoneAlt className="text-[10px]" aria-hidden="true" />
-            {PHONE}
-          </a>
+
+          <span className="flex items-center gap-2">
+            <FaPhoneAlt className="text-yellow-400" />
+            Customer Support: +92 300 0000000
+          </span>
+
         </div>
+
       </div>
 
-      {/* Main bar */}
-      <div
-        className={`relative bg-black transition-shadow duration-300 ${
-          scrolled ? "shadow-[0_10px_30px_-12px_rgba(0,0,0,0.55)]" : "shadow-md"
+      {/* MAIN NAVBAR */}
+
+      <nav
+        aria-label="Main"
+        className={`relative border-b border-white/10 bg-[#08090b]/95 backdrop-blur-xl transition-shadow ${
+          scrolled
+            ? "shadow-[0_8px_30px_rgba(0,0,0,0.6)]"
+            : ""
         }`}
       >
-        {/* gold hairline */}
+
+        {/* ANIMATION */}
+
+        <style>{`
+          @keyframes nav-line-sweep {
+            0% { transform: translateX(-30vw); opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { transform: translateX(110vw); opacity: 0; }
+          }
+
+          .nav-line {
+            animation-name: nav-line-sweep;
+            animation-iteration-count: infinite;
+            animation-timing-function: ease-in-out;
+          }
+
+          @media (prefers-reduced-motion: reduce) {
+            .nav-line {
+              animation: none;
+              opacity: 0;
+            }
+          }
+        `}</style>
+
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-gold/70 to-transparent"
-        />
-
-        <div
-          className={`mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 transition-[height] duration-300 ${
-            scrolled ? "h-14" : "h-[68px]"
-          }`}
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
-          {/* Logo */}
-          <Link to="/" className="flex shrink-0 items-center gap-2.5 text-xl font-bold tracking-tight">
-            <span className="h-6 w-1 rounded-full bg-gold" aria-hidden="true" />
-            <span>
-              Karachi <span className="text-gold">Auto</span>
-            </span>
+          {[
+            { top: "18%", w: "22vw", d: "7s", delay: "-1s" },
+            { top: "34%", w: "14vw", d: "9s", delay: "-5s" },
+            { top: "50%", w: "28vw", d: "11s", delay: "-8s" },
+            { top: "66%", w: "16vw", d: "8s", delay: "-3s" },
+            { top: "82%", w: "24vw", d: "10s", delay: "-6s" },
+          ].map((l, i) => (
+            <span
+              key={i}
+              className="nav-line absolute left-0 h-px bg-gradient-to-r from-transparent via-yellow-400/40 to-transparent"
+              style={{
+                top: l.top,
+                width: l.w,
+                animationDuration: l.d,
+                animationDelay: l.delay,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="relative mx-auto flex h-[75px] max-w-7xl items-center justify-between px-5 md:px-6">
+
+          {/* LOGO */}
+
+          <Link to="/" className="group flex items-center gap-3">
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-yellow-400 text-xl text-black transition group-hover:rotate-6">
+              <FaShoppingBag />
+            </div>
+
+            <div>
+              <h1 className="text-xl font-black tracking-wider text-white">
+                KARACHI
+                <span className="text-yellow-400"> STORE</span>
+              </h1>
+
+              <p className="text-[9px] font-bold uppercase tracking-[3px] text-gray-500">
+                Premium Shopping
+              </p>
+            </div>
+
           </Link>
 
-          {/* Desktop nav */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
-            <NavLink to="/" end className={({ isActive }) => `${pill} ${isActive ? pillActive : pillIdle}`}>
-              Home
-            </NavLink>
+          {/* DESKTOP LINKS */}
 
-            <div className="relative" onMouseEnter={openMega} onMouseLeave={closeMega}>
-              <button
-                type="button"
-                aria-expanded={mega}
-                aria-haspopup="true"
-                onClick={() => setMega((v) => !v)}
-                className={`${pill} flex items-center gap-1.5 ${carsActive ? pillActive : pillIdle}`}
-              >
-                Cars
-                <FaChevronDown className={`text-[10px] transition-transform ${mega ? "rotate-180" : ""}`} />
-              </button>
-            </div>
+          <div className="hidden items-center gap-1 lg:flex">
 
-            {PLAIN.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                end
-                className={({ isActive }) =>
-                  `${pill} ${isActive && !location.search ? pillActive : pillIdle}`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </nav>
+            {links.map((l) =>
+              l.menu ? (
 
-          {/* Right side */}
-          <div className="flex items-center gap-3">
-            {/* Search */}
-            <form onSubmit={submitSearch} role="search" className="flex items-center">
-              <div className={`overflow-hidden transition-all duration-300 ${searchOpen ? "w-36 sm:w-60" : "w-0"}`}>
-                <input
-                  ref={searchRef}
-                  value={q}
-                  onChange={(e) => setQ(e.target.value)}
-                  onBlur={() => !q && setSearchOpen(false)}
-                  placeholder="Search cars"
-                  aria-label="Search cars"
-                  tabIndex={searchOpen ? 0 : -1}
-                  className="h-9 w-full rounded-full bg-white/15 px-4 text-sm text-white placeholder:text-white/60 focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-gold"
-                />
-              </div>
-              <button
-                type={searchOpen && q ? "submit" : "button"}
-                aria-label="Search"
-                onClick={() => !q && setSearchOpen((v) => !v)}
-                className="grid h-9 w-9 place-items-center rounded-full text-lg transition-colors hover:bg-white/10 hover:text-gold"
-              >
-                <FaSearch />
-              </button>
-            </form>
+                <div key={l.to} ref={shopRef} className="relative">
 
-            <Link
-              to="/sell"
-              className="hidden items-center gap-2 rounded bg-gold px-4 py-1.5 text-sm font-semibold text-primary-dark shadow-sm transition hover:-translate-y-px hover:brightness-110 xl:flex"
-            >
-              Sell your vehicle
-              <FaArrowRight className="text-[10px]" aria-hidden="true" />
-            </Link>
+                  <button
+                    type="button"
+                    aria-haspopup="true"
+                    aria-expanded={shopOpen}
+                    onClick={() => setShopOpen((v) => !v)}
+                    className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                      shopOpen || location.pathname.startsWith("/products")
+                        ? "bg-yellow-400 text-black"
+                        : "text-yellow-400 hover:bg-yellow-400/10 hover:text-white"
+                    }`}
+                  >
+                    Shop
 
-            <span className="hidden h-6 w-px bg-white/20 sm:block" aria-hidden="true" />
+                    <FaChevronDown
+                      className={`text-[10px] transition-transform ${
+                        shopOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
 
-            {/* ===== Original 3 corner buttons (unchanged) ===== */}
-            <div className="flex items-center gap-4 text-lg">
-              <Link to="/wishlist" className="hover:text-gold"><FaHeart /></Link>
-              <Link to="/cart" className="hover:text-gold"><FaShoppingCart /></Link>
+                  {shopOpen && (
 
-              {/* Signed in: profile button with sign out */}
-              <Show when="signed-in">
-                <UserButton />
-              </Show>
+                    <div className="absolute left-1/2 top-full mt-4 w-72 -translate-x-1/2 rounded-2xl border border-yellow-400/20 bg-[#111215] p-5 shadow-2xl">
 
-              {/* Signed out: sign in link */}
-              <Show when="signed-out">
-                <Link
-                  to="/sign-in"
-                  className="rounded bg-gold px-4 py-1 text-sm font-semibold text-primary-dark"
+                      <p className="mb-3 text-xs font-bold uppercase tracking-[3px] text-yellow-400">
+                        Explore Store
+                      </p>
+
+                      <Link
+                        to="/products"
+                        className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-300 transition hover:bg-yellow-400 hover:text-black"
+                      >
+                        <FaShoppingBag />
+                        All Products
+                        <FaArrowRight className="ml-auto text-xs" />
+                      </Link>
+
+                      <Link
+                        to="/cart"
+                        className="mt-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-300 transition hover:bg-yellow-400 hover:text-black"
+                      >
+                        <FaShoppingCart />
+                        Shopping Cart
+                        <FaArrowRight className="ml-auto text-xs" />
+                      </Link>
+
+                      <Link
+                        to="/wishlist"
+                        className="mt-2 flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-gray-300 transition hover:bg-yellow-400 hover:text-black"
+                      >
+                        <FaHeart />
+                        My Wishlist
+                        <FaArrowRight className="ml-auto text-xs" />
+                      </Link>
+
+                    </div>
+                  )}
+
+                </div>
+
+              ) : (
+
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  end={l.end}
+                  className={desktopLink}
                 >
-                  Sign In
-                </Link>
-              </Show>
-            </div>
-            {/* ================================================= */}
+                  {l.label}
+                </NavLink>
+
+              )
+            )}
+
+          </div>
+
+          {/* RIGHT SIDE */}
+
+          <div className="flex items-center gap-4 md:gap-5">
+
+            {/* SEARCH */}
 
             <button
               type="button"
-              aria-expanded={drawer}
-              aria-label={drawer ? "Close menu" : "Open menu"}
-              onClick={() => setDrawer((v) => !v)}
-              className="grid h-9 w-9 place-items-center rounded-full text-xl hover:bg-white/10 hover:text-gold lg:hidden"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-label="Search products"
+              aria-expanded={searchOpen}
+              className="text-lg text-yellow-400 transition hover:text-white"
             >
-              {drawer ? <FaTimes /> : <FaBars />}
+              {searchOpen ? <FaTimes /> : <FaSearch />}
             </button>
+
+            {/* SHOP NOW */}
+
+            <Link
+              to="/products"
+              className="hidden items-center gap-2 rounded-full bg-yellow-400 px-5 py-2.5 text-sm font-black text-black transition hover:bg-yellow-300 xl:flex"
+            >
+              Shop Now
+              <FaArrowRight className="text-xs" />
+            </Link>
+
+            <span className="hidden h-6 w-px bg-white/20 md:block" />
+
+            {/* WISHLIST CART PROFILE */}
+
+            {lastThree}
+
+            {/* MOBILE BUTTON */}
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Open menu"
+              className="text-xl text-yellow-400 lg:hidden"
+            >
+              <FaBars />
+            </button>
+
           </div>
+
         </div>
 
-        {/* Mega menu (desktop) */}
-        {mega && (
-          <div
-            className="ka-drop absolute inset-x-0 top-full hidden border-t border-white/10 bg-white text-black shadow-2xl lg:block"
-            onMouseEnter={openMega}
-            onMouseLeave={closeMega}
-          >
-            <div className="mx-auto grid max-w-6xl grid-cols-[repeat(3,1fr)_250px] gap-10 px-4 py-8">
-              {CARS.columns.map((col) => (
-                <div key={col.title}>
-                  <h3 className="mb-4 flex items-center gap-2 text-sm font-bold text-black">
-                    <span className="h-3.5 w-1 rounded-full bg-gold" aria-hidden="true" />
-                    {col.title}
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {col.items.map(([label, to]) => (
-                      <li key={label}>
-                        <Link
-                          to={to}
-                          className="inline-block text-[15px] text-black/70 transition-all hover:translate-x-1 hover:text-black"
-                        >
-                          {label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+        {/* SEARCH BAR */}
 
-              <Link
-                to={CARS.to}
-                className="group flex flex-col justify-between rounded-xl bg-gradient-to-br from-neutral-900 to-black p-5 text-white ring-1 ring-gold/40"
-              >
-                <span className="text-lg font-bold">All cars</span>
-                <span>
-                  <span className="block text-sm text-white/75">Every car in stock, newest first.</span>
-                  <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-gold">
-                    Browse now
-                    <FaArrowRight className="text-[10px] transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                  </span>
-                </span>
-              </Link>
-            </div>
-          </div>
-        )}
+        {searchOpen && (
 
-        {/* Mobile drawer */}
-        {drawer && (
-          <div className="ka-drop absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto bg-white text-black shadow-2xl lg:hidden">
-            <form onSubmit={submitSearch} role="search" className="border-b border-black/5 p-4">
+          <div className="relative border-t border-white/10 bg-[#111215]">
+
+            <form
+              onSubmit={submitSearch}
+              className="mx-auto flex max-w-3xl items-center gap-3 px-6 py-5"
+            >
+
+              <FaSearch className="text-yellow-400" />
+
               <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search cars"
-                aria-label="Search cars"
-                className="h-11 w-full rounded-lg border border-black/15 px-4 focus:outline-none focus:ring-2 focus:ring-black"
+                ref={searchRef}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search your favourite products..."
+                className="flex-1 bg-transparent text-white outline-none placeholder:text-gray-500"
               />
+
+              <button
+                type="submit"
+                className="rounded-full bg-yellow-400 px-6 py-2.5 text-sm font-bold text-black transition hover:bg-yellow-300"
+              >
+                Search
+              </button>
+
             </form>
 
-            <ul className="px-4 py-2">
-              <li>
-                <NavLink to="/" end className="block py-3 text-base font-medium">Home</NavLink>
-              </li>
-
-              <li className="border-t border-black/5">
-                <button
-                  type="button"
-                  aria-expanded={accordion}
-                  onClick={() => setAccordion((v) => !v)}
-                  className="flex w-full items-center justify-between py-3 text-base font-medium"
-                >
-                  Cars
-                  <FaChevronDown className={`text-xs transition-transform ${accordion ? "rotate-180" : ""}`} />
-                </button>
-                {accordion && (
-                  <div className="pb-3 pl-3">
-                    <Link to={CARS.to} className="block py-2 font-semibold text-black">All cars</Link>
-                    {CARS.columns.map((col) => (
-                      <div key={col.title} className="py-2">
-                        <p className="mb-1 text-xs font-semibold text-black/50">{col.title}</p>
-                        <div className="flex flex-wrap gap-2">
-                          {col.items.map(([label, to]) => (
-                            <Link key={label} to={to} className="rounded-full border border-black/15 px-3 py-1 text-sm">
-                              {label}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </li>
-
-              {PLAIN.map((link) => (
-                <li key={link.path} className="border-t border-black/5">
-                  <NavLink to={link.path} end className="block py-3 text-base font-medium">{link.name}</NavLink>
-                </li>
-              ))}
-            </ul>
-
-            <div className="p-4">
-              <Link to="/sell" className="block rounded-lg bg-black py-3 text-center font-semibold text-white">
-                Sell your vehicle
-              </Link>
-              <a href={`tel:${PHONE.replace(/\s/g, "")}`} className="mt-3 block py-2 text-center text-sm text-black">
-                Call {PHONE}
-              </a>
-            </div>
           </div>
         )}
-      </div>
+
+      </nav>
+
+      {/* MOBILE DRAWER */}
+
+      {mobileOpen && (
+
+        <div className="fixed inset-0 z-[60] lg:hidden">
+
+          <div
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            onClick={() => setMobileOpen(false)}
+          />
+
+          <aside className="absolute right-0 top-0 flex h-full w-[85%] max-w-sm flex-col border-l border-yellow-400/20 bg-[#0d0e10] p-6">
+
+            {/* MOBILE HEADER */}
+
+            <div className="mb-8 flex items-center justify-between">
+
+              <div className="flex items-center gap-3">
+
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-yellow-400 text-black">
+                  <FaShoppingBag />
+                </div>
+
+                <span className="font-black text-white">
+                  KARACHI <span className="text-yellow-400">STORE</span>
+                </span>
+
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="text-xl text-yellow-400"
+              >
+                <FaTimes />
+              </button>
+
+            </div>
+
+            {/* MOBILE LINKS */}
+
+            <nav
+              aria-label="Mobile"
+              className="flex-1 space-y-2 overflow-y-auto"
+            >
+
+              {links.map((l) => (
+
+                <NavLink
+                  key={l.to}
+                  to={l.to}
+                  end={l.end}
+                  className={({ isActive }) =>
+                    `block rounded-xl px-4 py-4 text-base font-bold transition ${
+                      isActive
+                        ? "bg-yellow-400 text-black"
+                        : "text-gray-300 hover:bg-yellow-400/10 hover:text-yellow-400"
+                    }`
+                  }
+                >
+                  {l.label}
+                </NavLink>
+
+              ))}
+
+              <div className="my-5 border-t border-white/10" />
+
+              <p className="px-4 pb-2 text-xs font-bold uppercase tracking-[3px] text-gray-500">
+                Your Account
+              </p>
+
+              <Link
+                to="/wishlist"
+                className="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-300 hover:bg-yellow-400/10 hover:text-yellow-400"
+              >
+                <FaHeart />
+                Wishlist
+              </Link>
+
+              <Link
+                to="/cart"
+                className="flex items-center gap-3 rounded-xl px-4 py-3 text-gray-300 hover:bg-yellow-400/10 hover:text-yellow-400"
+              >
+                <FaShoppingCart />
+                Shopping Cart
+              </Link>
+
+            </nav>
+
+            {/* MOBILE SHOP BUTTON */}
+
+            <Link
+              to="/products"
+              className="mt-6 flex items-center justify-center gap-3 rounded-xl bg-yellow-400 py-4 font-black text-black transition hover:bg-yellow-300"
+            >
+              Start Shopping
+              <FaArrowRight />
+            </Link>
+
+            <a
+              href="tel:+923000000000"
+              className="mt-5 text-center text-sm text-gray-400"
+            >
+              Customer Support: <span className="text-yellow-400">+92 300 0000000</span>
+            </a>
+
+          </aside>
+
+        </div>
+
+      )}
+
     </header>
   );
 };

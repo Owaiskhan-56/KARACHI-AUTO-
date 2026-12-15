@@ -1,259 +1,401 @@
 
 import React from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  ShoppingBag,
+  Truck,
+  ShieldCheck,
+  Headphones,
+  Star,
+  Zap,
+  Heart,
+  Sparkles,
+} from "lucide-react";
 
-const cars = [
+const categories = [
   {
-    name: "Toyota Corolla Grande",
-    year: 2022,
-    price: "PKR 7,850,000",
-    location: "Karachi",
+    name: "Fashion",
+    desc: "Discover your style",
     image:
-      "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=900",
-    km: "25,000 KM",
-    transmission: "Automatic",
+      "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=85",
   },
   {
-    name: "Honda Civic RS",
-    year: 2023,
-    price: "PKR 9,200,000",
-    location: "Lahore",
+    name: "Electronics",
+    desc: "Technology & gadgets",
     image:
-      "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900",
-    km: "12,000 KM",
-    transmission: "Automatic",
+      "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=85",
   },
   {
-    name: "Suzuki Alto VXR",
-    year: 2022,
-    price: "PKR 2,450,000",
-    location: "Karachi",
+    name: "Shoes",
+    desc: "Step into style",
     image:
-      "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=900",
-    km: "30,000 KM",
-    transmission: "Manual",
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85",
+  },
+  {
+    name: "Accessories",
+    desc: "Complete your look",
+    image:
+      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85",
   },
 ];
 
-const brands = ["Toyota", "Honda", "Suzuki", "Kia", "Hyundai", "BMW"];
+const features = [
+  {
+    icon: <Truck size={30} />,
+    title: "Fast Delivery",
+    desc: "Get your orders delivered to your doorstep.",
+  },
+  {
+    icon: <ShieldCheck size={30} />,
+    title: "Secure Shopping",
+    desc: "Shop confidently with secure checkout.",
+  },
+  {
+    icon: <Headphones size={30} />,
+    title: "24/7 Support",
+    desc: "We're always here whenever you need us.",
+  },
+  {
+    icon: <Heart size={30} />,
+    title: "Quality Products",
+    desc: "Discover products selected with care.",
+  },
+];
 
-export default function Home() {
+const Home = () => {
   return (
-    <div className="min-h-screen bg-[#f7f8fa] text-gray-900">
+    <div className="min-h-screen bg-[#08090b] text-white overflow-hidden">
 
-      {/* NAVBAR */}
-      <nav className="bg-white border-b sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
-          <h1 className="text-3xl font-black tracking-tight">
-            AUTO<span className="text-red-600">HUB.</span>
-          </h1>
+      {/* HERO SECTION */}
+      <section className="relative min-h-[650px] flex items-center">
 
-          <div className="hidden md:flex gap-9 font-semibold text-gray-600">
-            <a href="/" className="text-red-600">Home</a>
-            <a href="#cars" className="hover:text-red-600">Buy Cars</a>
-            <a href="#brands" className="hover:text-red-600">Brands</a>
-            <a href="#about" className="hover:text-red-600">About</a>
-          </div>
-
-          <button className="bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-bold">
-            + Sell Your Car
-          </button>
-        </div>
-      </nav>
-
-      {/* HERO */}
-      <section className="relative min-h-[580px] flex items-center">
-        <img
-          src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1800"
-          alt="Luxury car"
-          className="absolute inset-0 w-full h-full object-cover"
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, #08090b 0%, rgba(8,9,11,.92) 38%, rgba(8,9,11,.45) 100%), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=90')",
+          }}
         />
 
-        <div className="absolute inset-0 bg-black/65" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#08090b] via-transparent to-transparent" />
 
-        <div className="relative max-w-7xl mx-auto w-full px-6 py-24 text-white">
-          <p className="text-red-400 font-bold tracking-[5px] mb-5">
-            PAKISTAN'S AUTO MARKETPLACE
-          </p>
+        <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-24">
 
-          <h2 className="text-5xl md:text-7xl font-black max-w-3xl leading-tight">
-            FIND YOUR
-            <span className="text-red-500"> DREAM CAR.</span>
-          </h2>
+          <div className="max-w-2xl">
 
-          <p className="text-gray-300 mt-6 text-lg max-w-xl">
-            Discover premium cars, compare prices and find your
-            perfect ride from thousands of listings.
-          </p>
+            <div className="inline-flex items-center gap-2 border border-yellow-400/40 bg-yellow-400/10 rounded-full px-5 py-2 mb-8">
+              <Sparkles size={16} className="text-yellow-400" />
+              <span className="text-yellow-400 text-xs font-bold tracking-[3px]">
+                PREMIUM ONLINE SHOPPING
+              </span>
+            </div>
 
-          <div className="mt-10 flex flex-wrap gap-4">
-            <a
-              href="#cars"
-              className="bg-red-600 hover:bg-red-700 px-9 py-4 rounded-lg font-bold"
-            >
-              Explore Cars →
-            </a>
+            <h1 className="text-5xl sm:text-6xl md:text-8xl font-black leading-[1.05]">
+              SHOP YOUR
+              <br />
+              <span className="text-yellow-400">DREAMS.</span>
+              <br />
+              LIVE BETTER.
+            </h1>
 
-            <a
-              href="#brands"
-              className="border border-white px-9 py-4 rounded-lg font-bold hover:bg-white hover:text-black"
-            >
-              Browse Brands
-            </a>
+            <p className="text-gray-300 text-base md:text-lg mt-8 max-w-lg leading-8">
+              Discover premium products, amazing collections
+              and exclusive deals. Everything you love,
+              all in one shopping destination.
+            </p>
+
+            <div className="flex flex-wrap gap-4 mt-10">
+
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-3 bg-yellow-400 text-black px-8 py-4 rounded-lg font-black hover:bg-yellow-300 transition duration-300 hover:-translate-y-1"
+              >
+                SHOP NOW
+                <ArrowRight size={20} />
+              </Link>
+
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-3 border border-white/40 text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-black transition duration-300"
+              >
+                EXPLORE COLLECTION
+              </Link>
+
+            </div>
+
+            <div className="flex flex-wrap gap-10 mt-14">
+
+              <div>
+                <h3 className="text-3xl font-black text-yellow-400">
+                  PREMIUM
+                </h3>
+                <p className="text-gray-400 text-sm mt-1">
+                  Shopping Experience
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-3xl font-black text-yellow-400">
+                  QUALITY
+                </h3>
+                <p className="text-gray-400 text-sm mt-1">
+                  Products & Service
+                </p>
+              </div>
+
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SEARCH */}
-      <section className="max-w-6xl mx-auto px-6 -mt-10 relative z-10">
-        <div className="bg-white shadow-xl rounded-2xl p-6 grid md:grid-cols-4 gap-4">
-          <select className="border p-4 rounded-lg outline-none">
-            <option>All Brands</option>
-            {brands.map((brand) => (
-              <option key={brand}>{brand}</option>
-            ))}
-          </select>
+      {/* FEATURES BAR */}
+      <section className="border-y border-white/10 bg-[#101115]">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-7 px-6 md:px-12 py-10">
 
-          <select className="border p-4 rounded-lg outline-none">
-            <option>All Cities</option>
-            <option>Karachi</option>
-            <option>Lahore</option>
-            <option>Islamabad</option>
-          </select>
+          {features.map((item, index) => (
+            <div key={index} className="flex items-center gap-4">
 
-          <select className="border p-4 rounded-lg outline-none">
-            <option>Price Range</option>
-            <option>Under 30 Lacs</option>
-            <option>30 - 60 Lacs</option>
-            <option>60 Lacs - 1 Crore</option>
-          </select>
+              <div className="text-yellow-400">
+                {item.icon}
+              </div>
 
-          <button className="bg-red-600 text-white rounded-lg font-bold hover:bg-red-700">
-            Search Cars
-          </button>
-        </div>
-      </section>
+              <div>
+                <h3 className="font-bold text-sm md:text-base">
+                  {item.title}
+                </h3>
 
-      {/* BRANDS */}
-      <section id="brands" className="max-w-7xl mx-auto px-6 py-20">
-        <div className="text-center mb-12">
-          <p className="text-red-600 font-bold tracking-widest">TOP BRANDS</p>
-          <h2 className="text-4xl font-black mt-3">Explore By Brand</h2>
-        </div>
+                <p className="text-gray-500 text-xs mt-1">
+                  {item.desc}
+                </p>
+              </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
-          {brands.map((brand) => (
-            <div
-              key={brand}
-              className="bg-white rounded-xl p-8 text-center shadow-sm hover:shadow-xl hover:-translate-y-1 transition"
-            >
-              <h3 className="text-xl font-black">{brand}</h3>
-              <p className="text-gray-400 text-sm mt-2">Explore Cars →</p>
             </div>
           ))}
+
         </div>
       </section>
 
-      {/* FEATURED CARS */}
-      <section id="cars" className="bg-white py-20">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex justify-between items-end mb-12">
-            <div>
-              <p className="text-red-600 font-bold tracking-widest">
-                HANDPICKED VEHICLES
-              </p>
-              <h2 className="text-4xl font-black mt-3">Featured Cars</h2>
+      {/* CATEGORIES */}
+      <section className="px-6 md:px-12 py-24 max-w-7xl mx-auto">
+
+        <div className="flex flex-wrap justify-between items-end gap-5 mb-12">
+
+          <div>
+            <p className="text-yellow-400 font-bold tracking-[4px] text-sm">
+              EXPLORE COLLECTIONS
+            </p>
+
+            <h2 className="text-4xl md:text-5xl font-black mt-4">
+              SHOP BY <span className="text-yellow-400">CATEGORY</span>
+            </h2>
+
+            <p className="text-gray-400 mt-4">
+              Find exactly what you're looking for.
+            </p>
+          </div>
+
+          <Link
+            to="/products"
+            className="text-yellow-400 font-bold flex items-center gap-2 hover:gap-4 transition-all"
+          >
+            VIEW ALL <ArrowRight size={18} />
+          </Link>
+
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+          {categories.map((category, index) => (
+            <Link
+              to="/products"
+              key={index}
+              className="group relative h-[350px] rounded-2xl overflow-hidden"
+            >
+
+              <img
+                src={category.image}
+                alt={category.name}
+                className="w-full h-full object-cover transition duration-700 group-hover:scale-110"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
+
+              <div className="absolute bottom-0 left-0 p-7">
+
+                <p className="text-yellow-400 text-xs font-bold tracking-widest">
+                  COLLECTION 0{index + 1}
+                </p>
+
+                <h3 className="text-3xl font-black mt-2">
+                  {category.name}
+                </h3>
+
+                <p className="text-gray-300 text-sm mt-2">
+                  {category.desc}
+                </p>
+
+                <div className="mt-5 flex items-center gap-2 text-yellow-400 font-bold text-sm group-hover:gap-4 transition-all">
+                  EXPLORE <ArrowRight size={17} />
+                </div>
+
+              </div>
+            </Link>
+          ))}
+
+        </div>
+      </section>
+
+      {/* SPECIAL OFFER */}
+      <section className="px-6 md:px-12 pb-24 max-w-7xl mx-auto">
+
+        <div className="relative rounded-3xl overflow-hidden min-h-[420px] flex items-center">
+
+          <img
+            src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1800&q=85"
+            alt="Shopping collection"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/20" />
+
+          <div className="relative z-10 p-8 md:p-16 max-w-2xl">
+
+            <div className="flex items-center gap-2 text-yellow-400 font-bold tracking-widest text-sm">
+              <Zap size={18} />
+              EXCLUSIVE SHOPPING DEALS
             </div>
 
-            <a href="#cars" className="hidden md:block text-red-600 font-bold">
-              View All Cars →
-            </a>
+            <h2 className="text-4xl md:text-6xl font-black mt-6 leading-tight">
+              UPGRADE YOUR
+              <br />
+              <span className="text-yellow-400">LIFESTYLE.</span>
+            </h2>
+
+            <p className="text-gray-300 mt-6 leading-7">
+              Explore our latest products and discover
+              something special for yourself.
+            </p>
+
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-3 bg-yellow-400 text-black px-8 py-4 rounded-lg font-black mt-8 hover:bg-yellow-300 transition"
+            >
+              DISCOVER MORE <ArrowRight size={20} />
+            </Link>
+
+          </div>
+        </div>
+      </section>
+
+      {/* WHY SHOP WITH US */}
+      <section className="bg-[#111215] px-6 md:px-12 py-24">
+
+        <div className="max-w-7xl mx-auto">
+
+          <div className="text-center mb-16">
+
+            <p className="text-yellow-400 font-bold tracking-[4px] text-sm">
+              THE DIFFERENCE
+            </p>
+
+            <h2 className="text-4xl md:text-5xl font-black mt-4">
+              WHY SHOP <span className="text-yellow-400">WITH US?</span>
+            </h2>
+
+            <p className="text-gray-400 mt-5 max-w-xl mx-auto">
+              We make shopping simple, convenient and enjoyable
+              with products and service you can trust.
+            </p>
+
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {cars.map((car) => (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
+
+            {[
+              {
+                icon: <ShieldCheck size={38} />,
+                title: "Secure Payments",
+                desc: "A secure and convenient shopping experience.",
+              },
+              {
+                icon: <Truck size={38} />,
+                title: "Fast Shipping",
+                desc: "Convenient delivery right to your doorstep.",
+              },
+              {
+                icon: <Star size={38} />,
+                title: "Premium Quality",
+                desc: "Products selected with quality in mind.",
+              },
+              {
+                icon: <Headphones size={38} />,
+                title: "Best Support",
+                desc: "Helpful customer support when you need it.",
+              },
+            ].map((item, index) => (
               <div
-                key={car.name}
-                className="rounded-2xl overflow-hidden border border-gray-100 hover:shadow-2xl transition"
+                key={index}
+                className="bg-[#191a1e] p-8 rounded-2xl border border-white/10 hover:border-yellow-400 hover:-translate-y-2 transition duration-300"
               >
-                <div className="h-60 overflow-hidden">
-                  <img
-                    src={car.image}
-                    alt={car.name}
-                    className="w-full h-full object-cover hover:scale-110 transition duration-500"
-                  />
+
+                <div className="text-yellow-400 mb-6">
+                  {item.icon}
                 </div>
 
-                <div className="p-6">
-                  <p className="text-red-600 font-bold text-sm">
-                    {car.year} MODEL
-                  </p>
+                <h3 className="text-xl font-bold mb-4">
+                  {item.title}
+                </h3>
 
-                  <h3 className="text-xl font-black mt-2">{car.name}</h3>
+                <p className="text-gray-400 leading-7 text-sm">
+                  {item.desc}
+                </p>
 
-                  <p className="text-2xl font-black mt-4">{car.price}</p>
-
-                  <div className="flex justify-between text-sm text-gray-500 mt-5 border-t pt-4">
-                    <span>{car.km}</span>
-                    <span>{car.transmission}</span>
-                  </div>
-
-                  <p className="text-gray-500 text-sm mt-4">
-                    📍 {car.location}, Pakistan
-                  </p>
-
-                  <button className="w-full bg-gray-900 text-white py-3 rounded-lg mt-5 font-bold hover:bg-red-600 transition">
-                    View Details →
-                  </button>
-                </div>
               </div>
             ))}
+
           </div>
         </div>
       </section>
 
-      {/* SELL BANNER */}
-      <section id="about" className="bg-[#151515] py-20 text-white">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
-          <div>
-            <p className="text-red-500 font-bold tracking-widest">
-              SELL YOUR VEHICLE
-            </p>
-            <h2 className="text-4xl md:text-5xl font-black mt-4">
-              READY TO SELL YOUR CAR?
-            </h2>
-            <p className="text-gray-400 mt-4">
-              List your car and connect with potential buyers across Pakistan.
-            </p>
-          </div>
+      {/* FINAL CTA */}
+      <section className="px-6 md:px-12 py-24">
 
-          <button className="bg-red-600 px-10 py-4 rounded-lg font-bold hover:bg-red-700">
-            Post Your Ad →
-          </button>
+        <div className="max-w-5xl mx-auto text-center">
+
+          <ShoppingBag
+            size={48}
+            className="text-yellow-400 mx-auto mb-7"
+          />
+
+          <p className="text-yellow-400 font-bold tracking-[4px] text-sm">
+            YOUR SHOPPING JOURNEY STARTS HERE
+          </p>
+
+          <h2 className="text-4xl md:text-6xl font-black mt-5">
+            FIND SOMETHING
+            <br />
+            <span className="text-yellow-400">YOU LOVE.</span>
+          </h2>
+
+          <p className="text-gray-400 mt-6 max-w-xl mx-auto leading-7">
+            Explore our collection and discover products
+            that make every day a little better.
+          </p>
+
+          <Link
+            to="/products"
+            className="inline-flex items-center gap-3 bg-yellow-400 text-black px-10 py-4 rounded-lg font-black mt-9 hover:bg-yellow-300 transition hover:-translate-y-1"
+          >
+            START SHOPPING
+            <ArrowRight size={20} />
+          </Link>
+
         </div>
       </section>
 
-      {/* FOOTER */}
-      <footer className="bg-black text-gray-400 py-10">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between gap-6">
-          <div>
-            <h2 className="text-3xl font-black text-white">
-              AUTO<span className="text-red-600">HUB.</span>
-            </h2>
-            <p className="mt-3">Pakistan's trusted car marketplace.</p>
-          </div>
-
-          <div className="flex gap-6 flex-wrap">
-            <a href="/" className="hover:text-white">Home</a>
-            <a href="#cars" className="hover:text-white">Buy Cars</a>
-            <a href="#brands" className="hover:text-white">Brands</a>
-            <a href="#about" className="hover:text-white">Contact</a>
-          </div>
-        </div>
-
-        <div className="text-center border-t border-gray-800 mt-8 pt-6 text-sm">
-          © 2026 AUTOHUB. All Rights Reserved.
-        </div>
-      </footer>
     </div>
   );
-}
+};
+
+export default Home;

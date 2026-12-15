@@ -1,38 +1,23 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { BrowserRouter, useNavigate } from "react-router-dom";
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
 import { ClerkProvider } from "@clerk/react";
-import App from "./App.jsx";
+
+import App from "./App";
 import "./index.css";
 
 const PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
 if (!PUBLISHABLE_KEY) {
-  throw new Error("VITE_CLERK_PUBLISHABLE_KEY = pk_test_d2FudGVkLWlndWFuYS0yNjIuY2xlcmsuYWNjb3VudHMuZGV2JA");
+  throw new Error("Missing VITE_CLERK_PUBLISHABLE_KEY in your .env file");
 }
 
-// Lets Clerk navigate with React Router (no full page reload)
-const ClerkWithRouter = () => {
-  const navigate = useNavigate();
-
-  return (
-    <ClerkProvider
-      publishableKey={PUBLISHABLE_KEY}
-      routerPush={(to) => navigate(to)}
-      routerReplace={(to) => navigate(to, { replace: true })}
-      signInUrl="/sign-in"
-      signUpUrl="/sign-up"
-      afterSignOutUrl="/"
-    >
-      <App />
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <ClerkProvider publishableKey={PUBLISHABLE_KEY} afterSignOutUrl="/">
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
     </ClerkProvider>
-  );
-};
-
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <BrowserRouter>
-      <ClerkWithRouter />
-    </BrowserRouter>
-  </StrictMode>
+  </React.StrictMode>
 );

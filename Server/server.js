@@ -1,5 +1,4 @@
 import dotenv from "dotenv/config";
-import mongoose from "mongoose";
 import express from "express";
 import cors from "cors";
 import { clerkMiddleware } from "@clerk/express"; //taking from package
