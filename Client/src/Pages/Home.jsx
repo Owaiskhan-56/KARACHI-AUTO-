@@ -1,398 +1,405 @@
 
-import React from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import {
   ArrowRight,
-  ShoppingBag,
-  Truck,
   ShieldCheck,
-  Headphones,
-  Star,
-  Zap,
-  Heart,
+  Truck,
+  Award,
   Sparkles,
+  Heart,
 } from "lucide-react";
 
-const categories = [
-  {
-    name: "Fashion",
-    desc: "Discover your style",
-    image:
-      "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    name: "Electronics",
-    desc: "Technology & gadgets",
-    image:
-      "https://images.unsplash.com/photo-1498049794561-7780e7231661?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    name: "Shoes",
-    desc: "Step into style",
-    image:
-      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    name: "Accessories",
-    desc: "Complete your look",
-    image:
-      "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85",
-  },
-];
-
-const features = [
-  {
-    icon: <Truck size={30} />,
-    title: "Fast Delivery",
-    desc: "Get your orders delivered to your doorstep.",
-  },
-  {
-    icon: <ShieldCheck size={30} />,
-    title: "Secure Shopping",
-    desc: "Shop confidently with secure checkout.",
-  },
-  {
-    icon: <Headphones size={30} />,
-    title: "24/7 Support",
-    desc: "We're always here whenever you need us.",
-  },
-  {
-    icon: <Heart size={30} />,
-    title: "Quality Products",
-    desc: "Discover products selected with care.",
-  },
-];
+import api from "../services/api";
+import Loader from "../Components/common/Loader";
+import ProductGrid from "../components/product/ProductGrid";
 
 const Home = () => {
+  const [categories, setCategories] = useState([]);
+  const [featured, setFeatured] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Load categories and featured products together
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [catRes, prodRes] = await Promise.all([
+          api.get("/categories"),
+          api.get("/products?isFeatured=true&limit=8"),
+        ]);
+
+        setCategories(catRes.data.categories || []);
+        setFeatured(prodRes.data.products || []);
+      } catch (error) {
+        toast.error("Could not load the home page data");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#08090b] text-white overflow-hidden">
+    <div className="space-y-20 pb-12">
 
-      {/* HERO SECTION */}
-      <section className="relative min-h-[650px] flex items-center">
+      {/* 1. Hero Banner */}
 
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{
-            backgroundImage:
-              "linear-gradient(90deg, #08090b 0%, rgba(8,9,11,.92) 38%, rgba(8,9,11,.45) 100%), url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=2000&q=90')",
-          }}
+      <section className="relative min-h-[540px] overflow-hidden rounded-2xl bg-[#17110e]">
+
+        <img
+          src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1800"
+          alt="Fashion collection"
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-t from-[#08090b] via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#130d09] via-[#130d09]/80 to-transparent" />
 
-        <div className="relative z-10 max-w-7xl mx-auto w-full px-6 md:px-12 py-24">
+        <div className="relative flex min-h-[540px] items-center px-6 py-16 md:px-16">
 
-          <div className="max-w-2xl">
+          <div className="max-w-2xl text-white">
 
-            <div className="inline-flex items-center gap-2 border border-yellow-400/40 bg-yellow-400/10 rounded-full px-5 py-2 mb-8">
-              <Sparkles size={16} className="text-yellow-400" />
-              <span className="text-yellow-400 text-xs font-bold tracking-[3px]">
-                PREMIUM ONLINE SHOPPING
-              </span>
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d4a853]/50 bg-black/30 px-4 py-2 text-sm text-[#e8c477]">
+              <Sparkles size={16} />
+              Sindhi Culture, Your Style
             </div>
 
-            <h1 className="text-5xl sm:text-6xl md:text-8xl font-black leading-[1.05]">
-              SHOP YOUR
-              <br />
-              <span className="text-yellow-400">DREAMS.</span>
-              <br />
-              LIVE BETTER.
+            <h1 className="text-4xl font-bold leading-tight md:text-6xl">
+              Traditional
+              <span className="block text-[#d4a853]">
+                Sindhi Dresses
+              </span>
             </h1>
 
-            <p className="text-gray-300 text-base md:text-lg mt-8 max-w-lg leading-8">
-              Discover premium products, amazing collections
-              and exclusive deals. Everything you love,
-              all in one shopping destination.
+            <p className="mt-6 max-w-lg text-base leading-8 text-gray-300 md:text-lg">
+              Discover the beauty of Sindhi culture with
+              our exclusive collection of Ajrak, Sindhi Topi,
+              embroidered shalwar kameez and more.
             </p>
 
-            <div className="flex flex-wrap gap-4 mt-10">
+            <div className="mt-9 flex flex-wrap gap-4">
 
               <Link
-                to="/products"
-                className="inline-flex items-center gap-3 bg-yellow-400 text-black px-8 py-4 rounded-lg font-black hover:bg-yellow-300 transition duration-300 hover:-translate-y-1"
+                to="/products?gender=Men"
+                className="inline-flex items-center gap-3 rounded-md bg-[#d4a853] px-7 py-4 font-bold text-[#21170d] transition hover:bg-[#edc979]"
               >
-                SHOP NOW
-                <ArrowRight size={20} />
+                Shop Men
+                <ArrowRight size={19} />
               </Link>
 
               <Link
-                to="/products"
-                className="inline-flex items-center gap-3 border border-white/40 text-white px-8 py-4 rounded-lg font-bold hover:bg-white hover:text-black transition duration-300"
+                to="/products?gender=Women"
+                className="rounded-md border border-white/60 px-7 py-4 font-semibold text-white transition hover:bg-white hover:text-black"
               >
-                EXPLORE COLLECTION
+                Shop Women
               </Link>
 
             </div>
 
-            <div className="flex flex-wrap gap-10 mt-14">
+            <div className="mt-12 flex flex-wrap gap-10 border-t border-white/20 pt-7">
 
               <div>
-                <h3 className="text-3xl font-black text-yellow-400">
-                  PREMIUM
+                <h3 className="text-2xl font-bold text-[#d4a853]">
+                  Premium
                 </h3>
-                <p className="text-gray-400 text-sm mt-1">
-                  Shopping Experience
+                <p className="mt-1 text-sm text-gray-300">
+                  Quality Collection
                 </p>
               </div>
 
               <div>
-                <h3 className="text-3xl font-black text-yellow-400">
-                  QUALITY
+                <h3 className="text-2xl font-bold text-[#d4a853]">
+                  Authentic
                 </h3>
-                <p className="text-gray-400 text-sm mt-1">
-                  Products & Service
+                <p className="mt-1 text-sm text-gray-300">
+                  Sindhi Culture
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-2xl font-bold text-[#d4a853]">
+                  Pakistan
+                </h3>
+                <p className="mt-1 text-sm text-gray-300">
+                  Wide Delivery
                 </p>
               </div>
 
             </div>
+
           </div>
         </div>
       </section>
 
-      {/* FEATURES BAR */}
-      <section className="border-y border-white/10 bg-[#101115]">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-4 gap-7 px-6 md:px-12 py-10">
 
-          {features.map((item, index) => (
-            <div key={index} className="flex items-center gap-4">
+      {/* 2. Categories */}
 
-              <div className="text-yellow-400">
-                {item.icon}
-              </div>
+      {loading ? (
+        <Loader />
+      ) : (
+        <>
+          <section>
 
-              <div>
-                <h3 className="font-bold text-sm md:text-base">
-                  {item.title}
-                </h3>
+            <div className="mb-10 text-center">
 
-                <p className="text-gray-500 text-xs mt-1">
-                  {item.desc}
-                </p>
-              </div>
+              <p className="mb-3 text-sm font-bold uppercase tracking-[4px] text-[#b58a3b]">
+                Find Your Style
+              </p>
+
+              <h2 className="text-3xl font-bold text-primary md:text-4xl">
+                Shop By Category
+              </h2>
+
+              <p className="mx-auto mt-3 max-w-xl text-gray-500">
+                Explore our beautiful collection inspired by
+                the rich heritage of Sindh.
+              </p>
 
             </div>
-          ))}
 
-        </div>
-      </section>
+            {categories.length === 0 ? (
+              <p className="text-center text-gray-500">
+                No categories yet.
+              </p>
+            ) : (
 
-      {/* CATEGORIES */}
-      <section className="px-6 md:px-12 py-24 max-w-7xl mx-auto">
+              <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
 
-        <div className="flex flex-wrap justify-between items-end gap-5 mb-12">
+                {categories.map((category) => (
 
-          <div>
-            <p className="text-yellow-400 font-bold tracking-[4px] text-sm">
-              EXPLORE COLLECTIONS
-            </p>
+                  <Link
+                    key={category._id}
+                    to={`/products?category=${category._id}`}
+                    className="group overflow-hidden rounded-xl bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl"
+                  >
 
-            <h2 className="text-4xl md:text-5xl font-black mt-4">
-              SHOP BY <span className="text-yellow-400">CATEGORY</span>
-            </h2>
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#eee5d5]">
 
-            <p className="text-gray-400 mt-4">
-              Find exactly what you're looking for.
-            </p>
-          </div>
+                      {category.image?.url ? (
+                        <img
+                          src={category.image.url}
+                          alt={category.name}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-6xl font-bold text-[#b58a3b]">
+                          {category.name?.[0]}
+                        </div>
+                      )}
 
-          <Link
-            to="/products"
-            className="text-yellow-400 font-bold flex items-center gap-2 hover:gap-4 transition-all"
-          >
-            VIEW ALL <ArrowRight size={18} />
-          </Link>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
 
-        </div>
+                      <div className="absolute bottom-0 flex w-full items-center justify-between p-4 text-white">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <h3 className="text-lg font-bold">
+                          {category.name}
+                        </h3>
 
-          {categories.map((category, index) => (
-            <Link
-              to="/products"
-              key={index}
-              className="group relative h-[350px] rounded-2xl overflow-hidden"
-            >
+                        <ArrowRight
+                          size={20}
+                          className="transition group-hover:translate-x-2"
+                        />
+
+                      </div>
+
+                    </div>
+
+                  </Link>
+
+                ))}
+
+              </div>
+
+            )}
+
+          </section>
+
+
+          {/* 3. Traditional Collection Banner */}
+
+          <section className="grid overflow-hidden rounded-2xl bg-[#21170f] md:grid-cols-2">
+
+            <div className="flex flex-col justify-center px-8 py-12 text-white md:px-14">
+
+              <p className="text-sm font-bold uppercase tracking-[3px] text-[#d4a853]">
+                Special Collection
+              </p>
+
+              <h2 className="mt-5 text-3xl font-bold leading-tight md:text-4xl">
+                The Beauty of
+                <span className="block text-[#d4a853]">
+                  Sindhi Tradition
+                </span>
+              </h2>
+
+              <p className="mt-5 leading-7 text-gray-300">
+                Bring home the timeless beauty of Sindhi
+                craftsmanship. Discover elegant traditional
+                clothing designed for every occasion.
+              </p>
+
+              <Link
+                to="/products"
+                className="mt-8 inline-flex w-fit items-center gap-3 rounded bg-[#d4a853] px-6 py-3 font-bold text-black transition hover:bg-[#edc979]"
+              >
+                Discover Collection
+                <ArrowRight size={18} />
+              </Link>
+
+            </div>
+
+            <div className="min-h-[300px]">
 
               <img
-                src={category.image}
-                alt={category.name}
-                className="w-full h-full object-cover transition duration-700 group-hover:scale-110"
+                src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000"
+                alt="Traditional fashion"
+                className="h-full w-full object-cover"
               />
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
-
-              <div className="absolute bottom-0 left-0 p-7">
-
-                <p className="text-yellow-400 text-xs font-bold tracking-widest">
-                  COLLECTION 0{index + 1}
-                </p>
-
-                <h3 className="text-3xl font-black mt-2">
-                  {category.name}
-                </h3>
-
-                <p className="text-gray-300 text-sm mt-2">
-                  {category.desc}
-                </p>
-
-                <div className="mt-5 flex items-center gap-2 text-yellow-400 font-bold text-sm group-hover:gap-4 transition-all">
-                  EXPLORE <ArrowRight size={17} />
-                </div>
-
-              </div>
-            </Link>
-          ))}
-
-        </div>
-      </section>
-
-      {/* SPECIAL OFFER */}
-      <section className="px-6 md:px-12 pb-24 max-w-7xl mx-auto">
-
-        <div className="relative rounded-3xl overflow-hidden min-h-[420px] flex items-center">
-
-          <img
-            src="https://images.unsplash.com/photo-1607082349566-187342175e2f?auto=format&fit=crop&w=1800&q=85"
-            alt="Shopping collection"
-            className="absolute inset-0 w-full h-full object-cover"
-          />
-
-          <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/20" />
-
-          <div className="relative z-10 p-8 md:p-16 max-w-2xl">
-
-            <div className="flex items-center gap-2 text-yellow-400 font-bold tracking-widest text-sm">
-              <Zap size={18} />
-              EXCLUSIVE SHOPPING DEALS
             </div>
 
-            <h2 className="text-4xl md:text-6xl font-black mt-6 leading-tight">
-              UPGRADE YOUR
-              <br />
-              <span className="text-yellow-400">LIFESTYLE.</span>
+          </section>
+
+
+          {/* 4. Featured Products */}
+
+          <section>
+
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+
+              <div>
+
+                <p className="mb-2 text-sm font-bold uppercase tracking-[3px] text-[#b58a3b]">
+                  Handpicked For You
+                </p>
+
+                <h2 className="text-3xl font-bold text-primary md:text-4xl">
+                  Featured Products
+                </h2>
+
+                <p className="mt-3 text-gray-500">
+                  Explore our most loved traditional collections.
+                </p>
+
+              </div>
+
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-2 font-semibold text-[#b58a3b] transition hover:gap-4"
+              >
+                View All
+                <ArrowRight size={19} />
+              </Link>
+
+            </div>
+
+            <ProductGrid products={featured} />
+
+          </section>
+
+
+          {/* 5. Why Choose Us */}
+
+          <section className="rounded-2xl bg-[#f7f3ec] px-6 py-14 md:px-12">
+
+            <div className="mb-12 text-center">
+
+              <p className="mb-3 text-sm font-bold uppercase tracking-[3px] text-[#b58a3b]">
+                Our Promise
+              </p>
+
+              <h2 className="text-3xl font-bold text-[#241a12] md:text-4xl">
+                Why Choose Us?
+              </h2>
+
+              <p className="mt-3 text-gray-600">
+                More than fashion, a celebration of our heritage.
+              </p>
+
+            </div>
+
+            <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+
+              {[
+                {
+                  icon: <Award size={30} />,
+                  title: "Authentic Sindhi Craft",
+                  text: "Made by skilled artisans with traditional designs.",
+                },
+                {
+                  icon: <Truck size={30} />,
+                  title: "Cash on Delivery",
+                  text: "Pay conveniently when your order arrives.",
+                },
+                {
+                  icon: <ShieldCheck size={30} />,
+                  title: "Secure Shopping",
+                  text: "Enjoy a safe and easy shopping experience.",
+                },
+                {
+                  icon: <Heart size={30} />,
+                  title: "Made With Love",
+                  text: "Every design celebrates Sindhi heritage.",
+                },
+              ].map((item) => (
+
+                <div
+                  key={item.title}
+                  className="text-center"
+                >
+
+                  <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e9d9b9] text-[#99702e]">
+                    {item.icon}
+                  </div>
+
+                  <h3 className="mt-5 text-lg font-bold text-[#241a12]">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-gray-600">
+                    {item.text}
+                  </p>
+
+                </div>
+
+              ))}
+
+            </div>
+
+          </section>
+
+
+          {/* 6. Final Banner */}
+
+          <section className="rounded-2xl bg-gradient-to-r from-[#2a1b10] to-[#68421e] px-6 py-16 text-center text-white md:py-20">
+
+            <Sparkles
+              size={34}
+              className="mx-auto mb-5 text-[#e5bb70]"
+            />
+
+            <h2 className="text-3xl font-bold md:text-4xl">
+              Wear Your Heritage With Pride
             </h2>
 
-            <p className="text-gray-300 mt-6 leading-7">
-              Explore our latest products and discover
-              something special for yourself.
+            <p className="mx-auto mt-4 max-w-xl text-gray-300">
+              Explore timeless Sindhi fashion and find
+              something special for your wardrobe.
             </p>
 
             <Link
               to="/products"
-              className="inline-flex items-center gap-3 bg-yellow-400 text-black px-8 py-4 rounded-lg font-black mt-8 hover:bg-yellow-300 transition"
+              className="mt-8 inline-flex items-center gap-3 rounded-md bg-[#d4a853] px-8 py-4 font-bold text-black transition hover:bg-[#edc979]"
             >
-              DISCOVER MORE <ArrowRight size={20} />
+              Start Shopping
+              <ArrowRight size={19} />
             </Link>
 
-          </div>
-        </div>
-      </section>
+          </section>
 
-      {/* WHY SHOP WITH US */}
-      <section className="bg-[#111215] px-6 md:px-12 py-24">
-
-        <div className="max-w-7xl mx-auto">
-
-          <div className="text-center mb-16">
-
-            <p className="text-yellow-400 font-bold tracking-[4px] text-sm">
-              THE DIFFERENCE
-            </p>
-
-            <h2 className="text-4xl md:text-5xl font-black mt-4">
-              WHY SHOP <span className="text-yellow-400">WITH US?</span>
-            </h2>
-
-            <p className="text-gray-400 mt-5 max-w-xl mx-auto">
-              We make shopping simple, convenient and enjoyable
-              with products and service you can trust.
-            </p>
-
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-7">
-
-            {[
-              {
-                icon: <ShieldCheck size={38} />,
-                title: "Secure Payments",
-                desc: "A secure and convenient shopping experience.",
-              },
-              {
-                icon: <Truck size={38} />,
-                title: "Fast Shipping",
-                desc: "Convenient delivery right to your doorstep.",
-              },
-              {
-                icon: <Star size={38} />,
-                title: "Premium Quality",
-                desc: "Products selected with quality in mind.",
-              },
-              {
-                icon: <Headphones size={38} />,
-                title: "Best Support",
-                desc: "Helpful customer support when you need it.",
-              },
-            ].map((item, index) => (
-              <div
-                key={index}
-                className="bg-[#191a1e] p-8 rounded-2xl border border-white/10 hover:border-yellow-400 hover:-translate-y-2 transition duration-300"
-              >
-
-                <div className="text-yellow-400 mb-6">
-                  {item.icon}
-                </div>
-
-                <h3 className="text-xl font-bold mb-4">
-                  {item.title}
-                </h3>
-
-                <p className="text-gray-400 leading-7 text-sm">
-                  {item.desc}
-                </p>
-
-              </div>
-            ))}
-
-          </div>
-        </div>
-      </section>
-
-      {/* FINAL CTA */}
-      <section className="px-6 md:px-12 py-24">
-
-        <div className="max-w-5xl mx-auto text-center">
-
-          <ShoppingBag
-            size={48}
-            className="text-yellow-400 mx-auto mb-7"
-          />
-
-          <p className="text-yellow-400 font-bold tracking-[4px] text-sm">
-            YOUR SHOPPING JOURNEY STARTS HERE
-          </p>
-
-          <h2 className="text-4xl md:text-6xl font-black mt-5">
-            FIND SOMETHING
-            <br />
-            <span className="text-yellow-400">YOU LOVE.</span>
-          </h2>
-
-          <p className="text-gray-400 mt-6 max-w-xl mx-auto leading-7">
-            Explore our collection and discover products
-            that make every day a little better.
-          </p>
-
-          <Link
-            to="/products"
-            className="inline-flex items-center gap-3 bg-yellow-400 text-black px-10 py-4 rounded-lg font-black mt-9 hover:bg-yellow-300 transition hover:-translate-y-1"
-          >
-            START SHOPPING
-            <ArrowRight size={20} />
-          </Link>
-
-        </div>
-      </section>
+        </>
+      )}
 
     </div>
   );
